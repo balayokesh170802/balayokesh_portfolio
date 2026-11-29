@@ -5,10 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Balayokesh's Portfolio</title>
 <meta name="description" content="A Room Called Balayokesh — an interactive portfolio inside one room.">
-<link rel="preload" as="image" href="assets/new-sign.webp">
-<link rel="preload" as="image" href="assets/new-close.webp">
-<link rel="preload" as="image" href="assets/room-plate.webp">
-<link rel="preload" as="image" href="assets/char-cut.webp"><link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preload" as="image" href="assets/door-hall.webp" fetchpriority="high"><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..600&family=Caveat:wght@500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
@@ -127,7 +124,7 @@
   .gate-grain { display: none; }   /* the hallway is a real photo with its own grain */
   .gate-dim { position: absolute; inset: 0; background: #000; pointer-events: none; z-index: 4; }
   .gate-flood { position: absolute; inset: 0; opacity: 0; pointer-events: none; z-index: 7;
-    background: radial-gradient(circle at 50% 45%, #fffaf0 0%, #ffecd0 45%, #f6d29f 100%); }
+    background: #000; }   /* the room behind the door is dark: walking in fades to black */
   /* the hallway is a photo; the door in it is the one that opens. Everything sits in one layer, laid out
      in the photo's own pixels by layoutGate(), so the door, the frame and the photo never drift apart */
   .gate-scene { position: absolute; inset: 0; will-change: transform; }
@@ -145,14 +142,11 @@
   .hall { position: absolute; width: var(--dw); height: var(--dh); }
   .floor { position: absolute; top: 100%; left: -100vw; right: -100vw; height: 100svh; pointer-events: none;
     background: linear-gradient(to bottom, #0d0907, #070504 35%, #030202); border-top: 1px solid rgba(255,190,130,.07); }
-  .spill { position: absolute; top: 100%; left: -60%; right: -60%; height: 36svh; filter: blur(7px); pointer-events: none; z-index: 5; }
-  .spill i { position: absolute; inset: 0; transform-origin: 50% 0;
-    background: radial-gradient(ellipse 52% 100% at 50% 0%, rgba(255,186,112,.40), rgba(255,150,70,.13) 46%, transparent 78%);
-    clip-path: polygon(35% 0, 65% 0, 100% 100%, 0 100%); }
   .opening { position: absolute; inset: 0; perspective: 1500px; perspective-origin: 50% 46%; }
+  /* the room behind the door has its lights off: only a faint warmth near the floor shows the doorway */
   .beyond { position: absolute; inset: 0; background:
-    radial-gradient(ellipse 90% 55% at 64% 24%, #fff3de 0%, #ffd8a2 32%, transparent 72%),
-    linear-gradient(to top, #ffe3b6 0%, #f3b46a 20%, #c27a3c 58%, #7d4720 100%); }
+    radial-gradient(ellipse 70% 40% at 50% 100%, rgba(70,42,22,.45), transparent 75%),
+    linear-gradient(to top, #0b0705 0%, #050302 60%, #020101 100%); }
   .door { position: absolute; left: 0; top: 0; right: 0; bottom: 7px; transform-origin: 0 50%; transform-style: preserve-3d;
     container-type: inline-size; box-shadow: inset 0 0 0 1px rgba(0,0,0,.35);
     background: #1d140e url("assets/door-hall.webp") no-repeat; }
@@ -183,8 +177,6 @@
   .lever { position: absolute; right: 50%; top: 50%; width: 14cqw; height: 2.4cqw; margin-top: -1.2cqw; transform-origin: 100% 50%; border-radius: 2cqw;
     background: linear-gradient(to bottom, #a88c5f, #6a5234 60%, #45341f); box-shadow: 0 3px 3px rgba(0,0,0,.55); }
   .rose { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #a2855a, #66502f 60%, #3b2c1b); box-shadow: 0 2px 3px rgba(0,0,0,.6); }
-  .leak { position: absolute; left: 2px; right: 3px; bottom: 0; height: 7px; z-index: 5; pointer-events: none;
-    background: linear-gradient(to bottom, #ffcf8e, #fff0d6); box-shadow: 0 0 10px 2px rgba(255,178,100,.55), 0 0 36px 8px rgba(255,140,60,.2); }
   .casing { position: absolute; inset: -13px -13px 0 -13px; border: 13px solid #17100b; border-bottom: 0; pointer-events: none; z-index: 3;
     box-shadow: inset 0 0 0 1px rgba(0,0,0,.7), 0 0 0 1px rgba(255,200,150,.035); }
   .gate-btns { position: absolute; left: 50%; top: 63%; transform: translateX(-50%); width: 76%; display: flex; flex-direction: column; gap: 3cqw; }
@@ -359,11 +351,11 @@
     -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14%); mask-image: linear-gradient(90deg, transparent 0, #000 14%); }
   .desk img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; max-width: none; object-fit: fill; user-select: none; pointer-events: none; }
   /* the desk lamp's pool of light, breathing a little (it is part of the picture, so it moves with it) */
-  .lamp-glow { position: absolute; z-index: 1; left: 78.9%; top: 25.3%; width: 52%; height: 78%; transform: translate(-50%, -22%); pointer-events: none; mix-blend-mode: screen;
+  .lamp-glow { position: absolute; z-index: 1; will-change: opacity; left: 78.9%; top: 25.3%; width: 52%; height: 78%; transform: translate(-50%, -22%); pointer-events: none; mix-blend-mode: screen;
     background: radial-gradient(ellipse 50% 50% at 50% 30%, rgba(255,196,128,.26), rgba(255,150,70,.1) 45%, transparent 72%); }
   /* steam off the coffee: soft ribbons that rise, curl and thin out (drawn live, part of the picture) */
   .steam { position: absolute; left: 77.75%; top: 38.26%; width: 7.18%; height: 16.47%; z-index: 1; pointer-events: none;
-    filter: blur(0.8px); }
+    filter: blur(0.8px); will-change: transform; }
   /* the monitor's backlight: part of the picture, exactly over the dark glass. It throws a cool light
      on the wall and the desk, against the warm lamp */
   .mon-light { position: absolute; z-index: 1; left: 34.09%; top: 15.52%; width: 31.28%; height: 31.35%; border-radius: 4px; opacity: 0; pointer-events: none;
@@ -914,13 +906,13 @@
 
 <div class="stage" aria-label="Balayokesh's room">
   <div class="room" id="room">
-    <img src="assets/new-sign.webp" alt="" class="align-sign layer-off">
+    <img data-group="1" data-src="assets/new-sign.webp" alt="" class="align-sign layer-off">
     <div class="glow" id="glow">
-      <img src="assets/new-sign.webp" alt="" class="align-sign layer-sign" id="sign">
-      <img src="assets/new-close.webp" alt="" class="align-close layer-close" id="close">
+      <img data-group="1" data-src="assets/new-sign.webp" alt="" class="align-sign layer-sign" id="sign">
+      <img data-group="1" data-src="assets/new-close.webp" alt="" class="align-close layer-close" id="close">
     </div>
-    <img src="assets/room-plate.webp" alt="Balayokesh's portfolio room: neon sign, mirror, bookshelf, desk and frames" class="full layer-lit" id="lit">
-    <img src="assets/char-cut.webp" alt="Balayokesh standing in the room" class="char" id="char">
+    <img data-group="1" data-src="assets/room-plate.webp" alt="Balayokesh's portfolio room: neon sign, mirror, bookshelf, desk and frames" class="full layer-lit" id="lit">
+    <img data-group="1" data-src="assets/char-cut.webp" alt="Balayokesh standing in the room" class="char" id="char">
     <div class="fx-outer" id="fxOuter">
       <div class="fx" id="fx">
         <div class="haze" id="haze1"><i></i></div>
@@ -932,14 +924,14 @@
     </div>
     <!-- the walk's last frame as a still, under the video: some browsers (Safari, Firefox, phones on
          battery saver) don't draw a video that is only scrubbed, never played; this still shows instead -->
-    <img class="walk" id="walkEnd" src="assets/walk-end.webp" alt="" aria-hidden="true">
+    <img class="walk" id="walkEnd" data-group="2" data-src="assets/walk-end.webp" alt="" aria-hidden="true">
     <video class="walk" id="walk" muted playsinline preload="auto" aria-label="Balayokesh walks to the floor mirror and smiles at the reflection"></video>
     <div class="glass"><div class="sheen" id="sheen"></div></div>
   </div>
-  <div class="wide" id="wide"><img src="assets/about-wide.webp" alt="Balayokesh smiling at the reflection in the tall wooden mirror"><video class="pull" id="pull" muted playsinline preload="auto"></video></div>
-  <div class="desk" id="desk"><div class="lamp-glow" id="lampGlow"></div><canvas class="steam" id="steam" width="240" height="310"></canvas><div class="mon-spill" id="monSpill"></div><div class="mon-light" id="monLight"></div><img src="assets/desk.webp" alt="Balayokesh's desk: monitor, desk lamp, pencil cup, books, four sticky notes on the wall, his resume in a copper glass frame and a cup of coffee">
+  <div class="wide" id="wide"><img data-group="2" data-src="assets/about-wide.webp" alt="Balayokesh smiling at the reflection in the tall wooden mirror"><video class="pull" id="pull" muted playsinline preload="auto"></video></div>
+  <div class="desk" id="desk"><div class="lamp-glow" id="lampGlow"></div><canvas class="steam" id="steam" width="240" height="310"></canvas><div class="mon-spill" id="monSpill"></div><div class="mon-light" id="monLight"></div><img data-group="2" data-src="assets/desk.webp" alt="Balayokesh's desk: monitor, desk lamp, pencil cup, books, four sticky notes on the wall, his resume in a copper glass frame and a cup of coffee">
     <!-- the smart speaker, left of the pencil cup: its blue ring glows while the music plays -->
-    <div class="speaker" aria-hidden="true"><i class="spk-shadow"></i><img src="assets/speaker.webp" alt=""><i class="spk-glow"></i></div>
+    <div class="speaker" aria-hidden="true"><i class="spk-shadow"></i><img data-group="2" data-src="assets/speaker.webp" alt=""><i class="spk-glow"></i></div>
     <div class="saver" id="saver" aria-hidden="true"><svg viewBox="0 0 640 360" preserveAspectRatio="none">
       <defs>
         <pattern id="sgDots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#22313b"/></pattern>
@@ -1009,7 +1001,7 @@
         <rect x="11" y="16" width="62" height="14" rx="3" fill="#f5b46a"/><text x="15" y="26" font-size="8.5" fill="#2a1a0c">Balayokesh</text></g>
     </svg></div>
     <div class="gframe" aria-hidden="true">
-    <img src="assets/glass-stand.webp" alt="">
+    <img data-group="2" data-src="assets/glass-stand.webp" alt="">
     <div class="gf-page" id="gfPage">
       <div class="gf-name">Balayokesh S S</div>
       <div class="gf-role">UX/UI Designer</div>
@@ -1030,7 +1022,7 @@
       <p>Figma &middot; Adobe Photoshop &middot; Adobe Illustrator &middot; Framer &middot; Webflow</p>
       <div class="gf-glass"></div>
     </div>
-    <img src="assets/glass-frame.webp" alt="">
+    <img data-group="2" data-src="assets/glass-frame.webp" alt="">
   </div></div>
   <div class="dip" id="dip"></div>
   <canvas class="dust" id="dust"></canvas>
@@ -1082,13 +1074,13 @@
       <div class="mon-head"><div><div class="eyebrow">Projects</div><h2>Selected work</h2></div><span class="count">03 projects</span></div>
       <ul class="mon-work">
         <li><button type="button" data-case="severna">
-          <div class="pic"><img src="assets/work-severna.webp" alt="Severna: Blood &amp; Betrayal, a dark-fantasy strategy game" decoding="async"><span class="go" aria-hidden="true"><i>View</i><svg viewBox="0 0 24 24"><path d="M7.5 16.5 16.5 7.5M9 7.5h7.5V15"/></svg></span></div>
+          <div class="pic"><img data-group="3" data-src="assets/work-severna.webp" alt="Severna: Blood &amp; Betrayal, a dark-fantasy strategy game" decoding="async"><span class="go" aria-hidden="true"><i>View</i><svg viewBox="0 0 24 24"><path d="M7.5 16.5 16.5 7.5M9 7.5h7.5V15"/></svg></span></div>
           <div class="cap"><div class="mon-tags"><span>Game UI</span><span>UI &amp; UX</span></div><b>Severna: Blood &amp; Betrayal</b><p>In-game widgets, a tactical HUD and interactive screens for a PC strategy game.</p></div></button></li>
         <li><button type="button" data-case="nytwolf">
-          <div class="pic"><img src="assets/work-nytwolf-logo.webp" alt="Nytwolf Games logo" decoding="async"><span class="go" aria-hidden="true"><i>View</i><svg viewBox="0 0 24 24"><path d="M7.5 16.5 16.5 7.5M9 7.5h7.5V15"/></svg></span></div>
+          <div class="pic"><img data-group="3" data-src="assets/work-nytwolf-logo.webp" alt="Nytwolf Games logo" decoding="async"><span class="go" aria-hidden="true"><i>View</i><svg viewBox="0 0 24 24"><path d="M7.5 16.5 16.5 7.5M9 7.5h7.5V15"/></svg></span></div>
           <div class="cap"><div class="mon-tags"><span>Web design</span><span>UI &amp; UX</span></div><b>Nytwolf Games</b><p>Website for an independent game studio, with a responsive layout and game showcases.</p></div></button></li>
         <li><button type="button" data-case="cotons">
-          <div class="pic"><img src="assets/work-cotons-logo.webp" alt="Cotons AI logo" decoding="async"><span class="go" aria-hidden="true"><i>View</i><svg viewBox="0 0 24 24"><path d="M7.5 16.5 16.5 7.5M9 7.5h7.5V15"/></svg></span></div>
+          <div class="pic"><img data-group="3" data-src="assets/work-cotons-logo.webp" alt="Cotons AI logo" decoding="async"><span class="go" aria-hidden="true"><i>View</i><svg viewBox="0 0 24 24"><path d="M7.5 16.5 16.5 7.5M9 7.5h7.5V15"/></svg></span></div>
           <div class="cap"><div class="mon-tags"><span>B2B SaaS</span><span>Health tech</span></div><b>Cotons AI</b><p>Lead management and sales pipeline for medical device sales teams.</p></div></button></li>
       </ul>
     </section>
@@ -1133,9 +1125,9 @@
   </div>
 </section>
 
-<div class="roomwide" id="roomWide" aria-hidden="true"><img src="assets/room-wide.webp" alt="" decoding="async"></div>
+<div class="roomwide" id="roomWide" aria-hidden="true"><img data-group="3" data-src="assets/room-wide.webp" alt="" decoding="async"></div>
 <section class="contact" id="contact" aria-label="Contact">
-  <img class="bean" src="assets/beanbag.webp" alt="Balayokesh sitting back in the olive bean bag in his room, smiling at the camera" decoding="async">
+  <img class="bean" data-group="3" data-src="assets/beanbag.webp" alt="Balayokesh sitting back in the olive bean bag in his room, smiling at the camera" decoding="async">
   <div class="contact-shade"></div>
   <div class="contact-card" id="contactCard">
     <div class="eyebrow">Contact</div>
@@ -1221,11 +1213,10 @@
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateName" aria-describedby="gateNote">
   <div class="gate-scene" id="gateScene">
   <img class="gate-photo" id="gateBack" src="assets/door-hall-wide.webp" alt="" aria-hidden="true" decoding="async">
-  <img class="gate-photo" id="gatePhoto" src="assets/door-hall.webp" alt="" aria-hidden="true" decoding="async">
+  <img class="gate-photo" id="gatePhoto" src="assets/door-hall.webp" alt="" aria-hidden="true" fetchpriority="high">
   <!-- placeholder picture: swap the src for a real photo -->
   <figure class="wall-frame" id="wallFrame" aria-hidden="true"><img src="assets/character.webp" alt=""></figure>
   <div class="hall" id="hall">
-    <div class="spill" id="doorSpill" aria-hidden="true"><i id="doorSpillLight"></i></div>
     <div class="opening">
       <div class="beyond" id="beyond" aria-hidden="true"></div>
       <div class="door" id="door">
@@ -1239,7 +1230,6 @@
         <div class="door-shade" id="doorShade" aria-hidden="true"></div>
       </div>
     </div>
-    <div class="leak" id="doorLeak" aria-hidden="true"></div>
   </div>
   </div>
   <div class="gate-dim" id="gateDim" aria-hidden="true"></div>
@@ -1250,6 +1240,26 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script>
+// ---------- pictures load in the order they are seen ----------
+// the door photo loads on its own first; then the lit room, then the mirror and desk, then the monitor and
+// contact. Each group starts once the one before has arrived, so the door never shares the line with pictures
+// the visitor won't see for a minute. Each picture is decoded as it lands, so no scene stutters on first view
+(() => {
+  let started = false;
+  const load = img => new Promise(done => {
+    img.addEventListener('load', () => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(done), { once: true });
+    img.addEventListener('error', done, { once: true });
+    img.src = img.dataset.src;
+  });
+  const run = async () => {
+    if (started) return; started = true;
+    for (const g of ['1', '2', '3']) await Promise.all([...document.querySelectorAll(`img[data-group="${g}"]`)].map(load));
+  };
+  const door = document.getElementById('gatePhoto');
+  if (!door || (door.complete && door.naturalWidth)) run();
+  else { door.addEventListener('load', run, { once: true }); door.addEventListener('error', run, { once: true }); }
+  setTimeout(run, 4000);   // never wait forever on the door
+})();
 
 const IMG_W = 1920, IMG_H = 1080;
 const SIGN = { x: 0.5574, y: 0.2796, w: 0.2675 };   // the neon sign in the room image
@@ -1266,13 +1276,23 @@ const walk = document.getElementById('walk');
 const smallVideo = (() => {
   const c = navigator.connection;
   if (c && (c.saveData || /(^|-)2g|3g/.test(c.effectiveType || ''))) return true;
+  // phones get the 720p cut: on a phone-sized screen it looks the same, and it is far less to download
+  if (Math.min(innerWidth, innerHeight) < 600) return true;
   return Math.max(innerWidth, innerHeight) * (devicePixelRatio || 1) < 1000;
 })();
 let walkReady = false, walkSeekTo = -1;
-(async () => {
-  // every frame is a keyframe, so seeking is instant in both directions. The full 1080p cut goes to
-  // any screen with enough real pixels (phones included: 390px at 3x is 1170 pixels across); only
-  // data-saver, slow connections and genuinely small screens get the 720p cut
+// the two mirror videos are big, so they wait until the visitor has gone through the door (the lights talk
+// that follows gives them time), then load one after the other: the walk first, as it is needed first
+let videosStarted = false;
+function startVideos() {
+  if (videosStarted) return; videosStarted = true;
+  loadWalk().then(loadPull);
+}
+// once loaded, play each for an instant and pause: Safari (iPhone) may not draw a video it has never played
+const primeVideo = v => { try { const p = v.play(); if (p) p.then(() => v.pause(), () => {}); } catch (e) {} };
+async function loadWalk() {
+  // every frame is a keyframe, so seeking is instant in both directions. Big screens get the 1080p cut;
+  // phones, data-saver, slow connections and small screens get the 720p cut
   const src = smallVideo ? 'assets/mirror-walk-720.mp4' : 'assets/mirror-walk.mp4';
   try {
     const blob = await (await fetch(src)).blob();     // held in memory: no network on every seek
@@ -1280,11 +1300,11 @@ let walkReady = false, walkSeekTo = -1;
     // if the host refuses blob: media, stream the file directly instead
     walk.addEventListener('error', () => { if (walk.src.startsWith('blob:')) walk.src = src; }, { once: true });
   } catch (e) { walk.src = src; }
-  walk.addEventListener('loadeddata', () => { walkReady = true; }, { once: true });
+  walk.addEventListener('loadeddata', () => { walkReady = true; primeVideo(walk); }, { once: true });
   walk.addEventListener('seeked', () => {
     if (walkSeekTo >= 0) { const t = walkSeekTo; walkSeekTo = -1; walk.currentTime = t; }
   });
-})();
+}
 function scrubWalk(p) {
   if (!walkReady || !walk.duration) return;
   const t = Math.min(walk.duration - 0.04, Math.max(0, p * walk.duration));
@@ -1295,7 +1315,7 @@ function scrubWalk(p) {
 // 05 -> 06: one continuous camera pull-back from the face to the wide shot, scrubbed the same way
 const pull = document.getElementById('pull');
 let pullReady = false, pullSeekTo = -1, pullCovers = false;
-(async () => {
+async function loadPull() {
   // the Kling clip is 1280x720; mirror-pull.mp4 is it resampled to 1080p once with a sharp filter,
   // which holds up far better than the browser stretching 720p across the screen
   const src = smallVideo ? 'assets/mirror-pull-720.mp4' : 'assets/mirror-pull.mp4';
@@ -1303,11 +1323,11 @@ let pullReady = false, pullSeekTo = -1, pullCovers = false;
     pull.src = URL.createObjectURL(await (await fetch(src)).blob());
     pull.addEventListener('error', () => { if (pull.src.startsWith('blob:')) pull.src = src; }, { once: true });
   } catch (e) { pull.src = src; }
-  pull.addEventListener('loadeddata', () => { pullReady = true; }, { once: true });
+  pull.addEventListener('loadeddata', () => { pullReady = true; primeVideo(pull); }, { once: true });
   pull.addEventListener('seeked', () => {
     if (pullSeekTo >= 0) { const t = pullSeekTo; pullSeekTo = -1; pull.currentTime = t; }
   });
-})();
+}
 const walkEnd = document.getElementById('walkEnd');
 // Safari (iPhone above all) may not load or draw a video until it has played once after a tap:
 // play both for an instant on the first tap or click (opening the door counts), then pause
@@ -1370,7 +1390,7 @@ const gfPage = document.getElementById('gfPage');
 // maps the 820 x 1200 page onto the glass inside the copper frame (measured on desk.webp)
 const GF_MATRIX = '0.1324518, 0.005414917, 0, -0.0000292756, -0.0213357, 0.1355483, 0, -0.000005311905, 0, 0, 1, 0, 42.20981, 15.0633, 0, 1';
 // decode the desk picture ahead of time, so its first frame on screen (mid whip-pan) is never blank
-{ const im = deskL.querySelector('img'); const dec = () => im.decode().catch(() => {}); im.complete ? dec() : im.addEventListener('load', dec, { once: true }); }
+{ const im = deskL.querySelector('img'); const dec = () => im.decode().catch(() => {}); im.complete && im.naturalWidth ? dec() : im.addEventListener('load', dec, { once: true }); }
 const skillsUI = document.getElementById('skills'), skillsHead = document.getElementById('skillsHead');
 const jotEls = [...document.querySelectorAll('#jots .jot')];
 const frameHit = document.getElementById('frameHit'), resumeCta = document.getElementById('resumeCta');
@@ -1446,8 +1466,19 @@ function bump(c, r, x) { const d = Math.abs(x - c) / r; return d >= 1 ? 0 : 0.5 
 
 // v = 1: only the name card is showing, so the block drops by the height of what is still hidden
 const aboutLift = { v: 1 };
+// measured once per screen size (reading sizes every frame forces the browser to lay the page out again)
+let aboutM = null, aboutKey = '', aboutT = '';
 function placeAbout() {
-  const about = $('about'), role = about.querySelector('.role');
+  const about = $('about');
+  const key = innerWidth + 'x' + innerHeight + (document.fonts ? document.fonts.status : '');
+  if (key !== aboutKey) { aboutKey = key; aboutM = measureAbout(about); }
+  const { bottomAnchored, drop } = aboutM;
+  const dy = drop * aboutLift.v;
+  const tf = bottomAnchored ? `translateY(${dy.toFixed(1)}px)` : `translateY(calc(-50% + ${dy.toFixed(1)}px))`;
+  if (tf !== aboutT) { aboutT = tf; about.style.transform = tf; }
+}
+function measureAbout(about) {
+  const role = about.querySelector('.role');
   const cardBottom = role.offsetTop + role.offsetHeight, hidden = about.offsetHeight - cardBottom;
   const bottomAnchored = matchMedia('(max-width: 760px), (max-aspect-ratio: 1/1)').matches;
   // phones: the card sits where the full block ends. Side layout: the card drops into the lower
@@ -1462,8 +1493,7 @@ function placeAbout() {
   } else {
     drop = vh * 0.88 - (vh / 2 - about.offsetHeight / 2 + cardBottom);
   }
-  const dy = drop * aboutLift.v;
-  about.style.transform = bottomAnchored ? `translateY(${dy.toFixed(1)}px)` : `translateY(calc(-50% + ${dy.toFixed(1)}px))`;
+  return { bottomAnchored, drop };
 }
 
 // the desk shot's camera framings: where in the picture the screen centre sits, and how far in.
@@ -1574,15 +1604,24 @@ function rwKeys() {
   const k2 = { s: s2, cx: RW.man.x + (vw / 2 - (ox + RW.bean.x * bs)) / s2, cy: RW.man.y + (vh / 2 - (oy + RW.bean.y * bs)) / s2 };
   return [k0, k1, k2];
 }
+function rwDensity() {
+  const q = Math.max(1, devicePixelRatio || 1);
+  if (rwImg.dataset.q !== String(q)) { rwImg.dataset.q = q; rwImg.style.width = (2572 / q) + 'px'; rwImg.style.height = (941 / q) + 'px'; }   // room-wide.webp's own size
+  return q;
+}
 function rwRender() {
   if (!(parseFloat(rwL.style.opacity) > 0)) return;
   const K = rwKeys(), i = rw.p < 1 ? 0 : 1, t = Math.min(1, rw.p - i), a = K[i], b = K[i + 1];
   const sc = Math.exp(lerp(Math.log(a.s), Math.log(b.s), t));
   const cx = lerp(a.cx, b.cx, t), cy = lerp(a.cy, b.cy, t);
-  rwImg.style.transform = `translate3d(${(geo.vw / 2 - cx * sc).toFixed(2)}px, ${(geo.vh / 2 - cy * sc).toFixed(2)}px, 0) scale(${sc.toFixed(5)})`;
+  // the picture is laid out at its own pixels divided by the screen density (and scaled back up here), so it is
+  // drawn at the photo's real size instead of two or three times it: same sharpness, a fraction of the memory
+  const q = rwDensity();
+  rwImg.style.transform = `translate3d(${(geo.vw / 2 - cx * sc).toFixed(2)}px, ${(geo.vh / 2 - cy * sc).toFixed(2)}px, 0) scale(${(sc * q).toFixed(5)})`;
 }
 
 function render() {
+  if (cam.k > 1) startVideos();   // a safety net: the videos are always on their way before the mirror
   const { vw, vh, w, h, frames, aspect } = geo;
   // the scroll position (already smoothed) moves the timeline, which moves the camera
   if (typeof scrubTick === 'function') scrubTick();
@@ -1719,9 +1758,10 @@ function render() {
         deskRoll = 0; deskCam.mv = 0;
       }
       // a layer kept for transforms is drawn once at its first size; let it redraw sharp when zoomed in
-      // ...on phones only once the camera is at rest: redrawing the zoomed picture sharp on every frame of a
-      // move was too heavy for phones and made it flicker. While moving it stays one ready-made layer
-      deskL.style.willChange = k > 5.001 && (!phoneDesk || deskCam.mv < 0.01) ? 'auto' : '';
+      // ...but never on phones: there the sharp redraw was about 8400 pixels wide (five times the photo itself,
+      // so no extra detail), more than a phone's graphics chip holds, and parts of it blinked. The ready-made
+      // layer is already larger than the photo, so it looks the same
+      deskL.style.willChange = k > 5.001 && !phoneDesk ? 'auto' : '';
       deskL.style.transform = deskRoll
         ? `translate3d(${vw / 2}px, ${vh / 2}px, 0) rotate(${deskRoll.toFixed(5)}rad) translate3d(${(XS - vw / 2).toFixed(2)}px, ${(YS - vh / 2).toFixed(2)}px, 0) scale(${SS.toFixed(5)})`
         : `translate3d(${XS.toFixed(2)}px, ${YS.toFixed(2)}px, 0) scale(${SS.toFixed(5)})`;
@@ -2604,7 +2644,7 @@ if (reduced) {
 }
 
 // decode every picture while the visitor is at the door, so no scene stutters the first time it appears
-const decodeAll = () => document.querySelectorAll('img').forEach(img => { if (img.decode) img.decode().catch(() => {}); });
+const decodeAll = () => document.querySelectorAll('img[src]').forEach(img => { if (img.decode) img.decode().catch(() => {}); });
 if (document.readyState === 'complete') decodeAll(); else addEventListener('load', decodeAll, { once: true });
 
 // ---------- entry gate: a door with light under it; enter with sound, or without ----------
@@ -2647,32 +2687,16 @@ addEventListener('resize', layoutGate);
   for (let p = 0; p < d.data.length; p += 4) { const v = Math.random() * 255; d.data[p] = d.data[p + 1] = d.data[p + 2] = v; d.data[p + 3] = 255; }
   g.putImageData(d, 0, 0); $('gateGrain').style.backgroundImage = `url(${c.toDataURL()})`;
 }
-// the lamp in the room breathes a little, so the light under the door is never quite still;
-// pointing at a button brightens it, as if someone inside heard you
-const doorLeak = $('doorLeak'), doorSpill = $('doorSpill');
-const lamp = { boost: 0 };
-function lampTick(time) {
-  if (!gate.isConnected) { gsap.ticker.remove(lampTick); return; }
-  const f = reduced ? 0.95 : 0.9 + 0.055 * Math.sin(time * 1.3) + 0.035 * Math.sin(time * 3.9 + 1.7);
-  doorLeak.style.opacity = Math.min(1, f + lamp.boost * 0.1).toFixed(3);
-  doorSpill.style.opacity = Math.min(1, f * (0.82 + lamp.boost * 0.3)).toFixed(3);
-}
-gsap.ticker.add(lampTick);
-gate.querySelectorAll('button').forEach(b => {
-  const up = () => gateOpen && gsap.to(lamp, { boost: 1, duration: 0.5, ease: 'power2.out', overwrite: true });
-  const down = () => gateOpen && gsap.to(lamp, { boost: 0, duration: 0.8, ease: 'power2.out', overwrite: true });
-  b.addEventListener('pointerenter', up); b.addEventListener('pointerleave', down);
-  b.addEventListener('focus', up); b.addEventListener('blur', down);
-});
 
 function enter(withSound) {
   if (!gateOpen) return;
   gateOpen = false;
+  startVideos();
   lockTalk(true);   // no scrolling while the door opens and the lights talk plays
   if (withSound) sound.enable();
   gate.querySelectorAll('button').forEach(b => b.disabled = true);
-  // while the light fills the screen, the room is set up behind it (no dark gap); as the light clears,
-  // the room is simply there, its neon glows up, and the camera moves in to the name (the first scene)
+  // while the dark fills the screen, the room is set up behind it; as the gate clears,
+  // the room is there in the dark, waiting for the lights
   const finish = (delay) => {
     gsap.delayedCall(delay, () => {
       forwardMove = true;
@@ -2696,18 +2720,15 @@ function enter(withSound) {
   // the handle goes down and the latch clicks
   dtl.call(() => withSound && sound.door('latch'), null, 0)
     .to('#doorLever', { rotation: -32, duration: 0.16, ease: 'power2.out' }, 0)
-    .to(lamp, { boost: 1, duration: 0.3, overwrite: true }, 0)
-    // the door eases off its frame: a crack of light down the edge
+    // the door eases off its frame
     .call(() => withSound && sound.door('creak', 1.9), null, 0.3)
     .to('#door', { rotationY: 7, duration: 0.45, ease: 'power2.out' }, 0.3)
     .to('#doorLever', { rotation: 0, duration: 0.3, ease: 'power2.inOut' }, 0.5)
-    // then it swings in, and the room's light pours out across the floor
+    // then it swings in onto a dark room
     .to('#door', { rotationY: 84, duration: 1.5, ease: 'power2.inOut' }, 0.8)
     .to('#doorShade', { opacity: 0.75, duration: 1.5, ease: 'power2.in' }, 0.8)
-    .to('#doorSpillLight', { scaleX: 3.2, scaleY: 1.8, duration: 1.6, ease: 'power2.inOut' }, 0.8)
-    .to('#beyond', { filter: 'brightness(1.25)', duration: 1.4 }, 0.8)
     .call(() => withSound && sound.door('room'), null, 1.3)
-    // we walk into it: the doorway fills the screen and the light takes over
+    // we walk into it: the dark doorway fills the screen
     .to('#gateScene', { scale: 7, duration: 1.7, ease: 'power3.in' }, 1.5)
     .to('#gateFlood', { opacity: 1, duration: 0.9, ease: 'power1.in' }, 2.3);
   finish(3.25);
