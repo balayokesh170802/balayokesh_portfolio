@@ -2492,13 +2492,12 @@ function alexaLights(then) {
 function alexaMusic() {
   if (!forwardMove || musicAsked) return;
   musicAsked = true;
-  lockTalk(true);   // no scrolling while they talk; free again once the caption has gone
+  // the visitor can keep scrolling while this talk plays (only the lights talk holds the screen)
   say('Alexa, play my favourite music.', () => gsap.delayedCall(0.25, () => reply('Sure. Playing your favourite music.', () => {
     gsap.delayedCall(0.2, () => { musicOn = true; $('desk').classList.add('playing'); });
-    gsap.delayedCall(0.7, () => lockTalk(false));
   })));
 }
-// TALK_LOCK: while Alexa and the visitor talk, scroll, swipe, keys and the scene dots wait.
+// TALK_LOCK: while the lights talk plays (straight after the door), scroll, swipe, keys and the scene dots wait.
 // A safety timer frees it in case a voice never reports back.
 let talkLock = false, talkLockTimer = null;
 function lockTalk(on) {
