@@ -235,8 +235,10 @@
   .dots button.on { color: var(--amber); }
   .dots button.on i { background: var(--amber); border-color: var(--amber); transform: scale(1.3); }
   .dots button:focus-visible { outline: 1px solid var(--amber); outline-offset: 3px; }
-  /* narrow screens: only the current name, the full list would run into the page text */
-  @media (max-width: 1100px) { .dots button span { display: none; } .dots button.on span { display: inline; } }
+  /* only the section you are in shows its name */
+  .dots button span { display: none; }
+  .dots button.on span { display: inline; animation: dotName .5s ease-out; }
+  @keyframes dotName { from { opacity: 0; } }
   /* phones: dots only. The name already shows top-left, and here it would sit on the cards */
   @media (max-width: 760px) {
     .dots { right: 12px; gap: 4px; }
