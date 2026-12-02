@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Balayokesh's Portfolio</title>
 <meta name="description" content="A Room Called Balayokesh — an interactive portfolio inside one room.">
-<link rel="preload" as="image" href="assets/door-hall.webp" fetchpriority="high"><link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preload" as="image" href="assets/door-hall.webp" fetchpriority="high"><link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..600&family=Caveat:wght@500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..600&family=Caveat:wght@500;700&family=Bebas+Neue&display=swap" rel="stylesheet" id="fontCss" media="print" onload="this.media='all'">
 <style>
   /* one deliberate dark look in every theme */
   /* type: two fonts. Headings are Bebas Neue, tall narrow capitals lit like a neon sign;
@@ -122,7 +122,7 @@
     radial-gradient(ellipse 46% 40% at 50% 64%, rgba(130,76,36,.20), transparent 72%),
     radial-gradient(ellipse 90% 80% at 50% 48%, #120d0a 0%, #080605 58%, #030202 100%); }
   .gate-grain { display: none; }   /* the hallway is a real photo with its own grain */
-  .gate-dim { position: absolute; inset: 0; background: #000; pointer-events: none; z-index: 4; }
+  .gate-dim { position: absolute; inset: 0; background: #000; pointer-events: none; z-index: 4; transition: opacity .7s ease-out; will-change: opacity; }
   .gate-flood { position: absolute; inset: 0; opacity: 0; pointer-events: none; z-index: 7;
     background: #000; }   /* the room behind the door is dark: walking in fades to black */
   /* the hallway is a photo; the door in it is the one that opens. Everything sits in one layer, laid out
@@ -900,9 +900,46 @@
     .links a { padding: 8px 10px; gap: 9px; }
     .links b { font-size: 11.5px; }
   }
+
+  /* ---------- loading text: plain words on black until the door photo is ready ----------
+     system type only, so it needs no download; it waits a moment, so fast visits never see it */
+  .loader { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: #000; color: #efe4d2;
+    font: 400 14px/1.4 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; transition: opacity .2s; }
+  .loader.out { opacity: 0; pointer-events: none; }
+  .loader div { display: flex; justify-content: space-between; gap: 16px; width: min(260px, 100vw - 64px); opacity: 0; animation: loaderIn .25s .3s forwards; }
+  .loader i { font-style: normal; color: rgba(239,228,210,.55); font-variant-numeric: tabular-nums; }
+  @keyframes loaderIn { to { opacity: 1; } }
 </style>
 </head>
 <body>
+<div class="loader" id="loader" role="status" aria-label="Loading"><div aria-hidden="true"><span id="loaderWord">Loading shaders</span><i id="loaderPct">0%</i></div></div>
+<script>
+// the percentage is real: each step below is something that has actually arrived
+window.loading = (() => {
+  const steps = ['page', 'script', 'fonts', 'hall', 'photo'], got = new Set();
+  const words = [[0, 'Loading shaders'], [40, 'Loading textures'], [60, 'Compiling scene'], [100, 'Ready']];
+  const box = document.getElementById('loader'), word = document.getElementById('loaderWord'), pct = document.getElementById('loaderPct');
+  let over, done = new Promise(r => over = r), closed = false;
+  const show = n => { pct.textContent = n + '%'; word.textContent = words.filter(w => n >= w[0]).pop()[1]; };
+  const finish = () => {
+    if (closed) return; closed = true;
+    show(100); box.classList.add('out'); setTimeout(() => box.remove(), 300); over();
+  };
+  const step = name => {
+    if (closed || got.has(name)) return;
+    got.add(name);
+    // the door and the code are all the first view needs; the rest must never hold it up
+    if (got.has('door') && got.has('script')) finish();
+    else show(Math.round(got.size / steps.length * 100));
+  };
+  // the pictures and fonts are followed from here, at the top, so each is counted the moment it arrives
+  const pic = (src, name) => { const im = new Image(); im.onload = im.onerror = () => step(name); im.src = src; };
+  pic('assets/door-hall.webp', 'photo'); pic('assets/door-hall-wide.webp', 'hall');
+  const css = document.getElementById('fontCss');
+  if (css.sheet) step('fonts'); else { css.addEventListener('load', () => step('fonts')); css.addEventListener('error', () => step('fonts')); }
+  return { step, finish, done };
+})();
+</script>
 
 <div class="stage" aria-label="Balayokesh's room">
   <div class="room" id="room">
@@ -1215,7 +1252,7 @@
   <img class="gate-photo" id="gateBack" src="assets/door-hall-wide.webp" alt="" aria-hidden="true" decoding="async">
   <img class="gate-photo" id="gatePhoto" src="assets/door-hall.webp" alt="" aria-hidden="true" fetchpriority="high">
   <!-- placeholder picture: swap the src for a real photo -->
-  <figure class="wall-frame" id="wallFrame" aria-hidden="true"><img src="assets/character.webp" alt=""></figure>
+  <figure class="wall-frame" id="wallFrame" aria-hidden="true"><img data-group="0" data-src="assets/character.webp" alt=""></figure>
   <div class="hall" id="hall">
     <div class="opening">
       <div class="beyond" id="beyond" aria-hidden="true"></div>
@@ -1238,6 +1275,7 @@
 </div>
 
 
+<script>loading.step('page');</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script>
 // ---------- pictures load in the order they are seen ----------
@@ -1253,7 +1291,7 @@
   });
   const run = async () => {
     if (started) return; started = true;
-    for (const g of ['1', '2', '3']) await Promise.all([...document.querySelectorAll(`img[data-group="${g}"]`)].map(load));
+    for (const g of ['0', '1', '2', '3']) await Promise.all([...document.querySelectorAll(`img[data-group="${g}"]`)].map(load));
   };
   const door = document.getElementById('gatePhoto');
   if (!door || (door.complete && door.naturalWidth)) run();
@@ -2734,7 +2772,17 @@ function enter(withSound) {
 }
 $('enterSound').addEventListener('click', () => enter(true));
 // the hall comes up out of the dark
-gsap.to('#gateDim', { opacity: 0, duration: reduced ? 0.4 : 2, delay: 0.25, ease: 'power1.inOut' });
+{
+  const seen = (id, name) => { const im = $(id), ok = () => loading.step(name);
+    if (im.complete) ok(); else { im.addEventListener('load', ok, { once: true }); im.addEventListener('error', ok, { once: true }); } };
+  loading.done.then(() => { $('gateDim').style.opacity = 0;  });
+  // text sizes settle once the fonts are in: lay the page out again then
+  const css = $('fontCss'), fontsIn = () => { css.media = 'all'; document.fonts.ready.then(() => dispatchEvent(new Event('resize'))); };
+  if (css.sheet) fontsIn(); else css.addEventListener('load', fontsIn, { once: true });
+  loading.step('script');
+  seen('gatePhoto', 'door');
+  setTimeout(loading.finish, 8000);   // never wait forever
+}
 $('enterSound').focus({ preventScroll: true });
 
 // sound switched on while the name is on screen: the name dissolves and builds again, with sound
