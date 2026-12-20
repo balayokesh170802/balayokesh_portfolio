@@ -1115,9 +1115,9 @@ window.loading = (() => {
         <li><button type="button" data-case="severna">
           <div class="pic"><img data-group="3" data-src="assets/work-severna.webp" alt="Severna: Blood &amp; Betrayal, a dark-fantasy strategy game" decoding="async"><span class="go" aria-hidden="true"><i>View</i><svg viewBox="0 0 24 24"><path d="M7.5 16.5 16.5 7.5M9 7.5h7.5V15"/></svg></span></div>
           <div class="cap"><div class="mon-tags"><span>Game UI</span><span>UI &amp; UX</span></div><b>Severna: Blood &amp; Betrayal</b><p>In-game widgets, a tactical HUD and interactive screens for a PC strategy game.</p></div></button></li>
-        <li><button type="button" data-case="nytwolf">
-          <div class="pic"><img data-group="3" data-src="assets/work-nytwolf-logo.webp" alt="Nytwolf Games logo" decoding="async"><span class="go" aria-hidden="true"><i>View</i><svg viewBox="0 0 24 24"><path d="M7.5 16.5 16.5 7.5M9 7.5h7.5V15"/></svg></span></div>
-          <div class="cap"><div class="mon-tags"><span>Web design</span><span>UI &amp; UX</span></div><b>Nytwolf Games</b><p>Website for an independent game studio, with a responsive layout and game showcases.</p></div></button></li>
+        <li><button type="button" data-case="titanic">
+          <div class="pic"><img data-group="3" data-src="assets/work-titanic.webp" alt="RMS Titanic, a 3D website: the ship passing the iceberg at night" decoding="async"><span class="go" aria-hidden="true"><i>View</i><svg viewBox="0 0 24 24"><path d="M7.5 16.5 16.5 7.5M9 7.5h7.5V15"/></svg></span></div>
+          <div class="cap"><div class="mon-tags"><span>Web design</span><span>3D</span></div><b>RMS Titanic</b><p>A cinematic 3D website that tells the story of the ship as you scroll.</p></div></button></li>
         <li><button type="button" data-case="cotons">
           <div class="pic"><img data-group="3" data-src="assets/work-cotons-logo.webp" alt="Cotons AI logo" decoding="async"><span class="go" aria-hidden="true"><i>View</i><svg viewBox="0 0 24 24"><path d="M7.5 16.5 16.5 7.5M9 7.5h7.5V15"/></svg></span></div>
           <div class="cap"><div class="mon-tags"><span>B2B SaaS</span><span>Health tech</span></div><b>Cotons AI</b><p>Lead management and sales pipeline for medical device sales teams.</p></div></button></li>
@@ -2851,18 +2851,23 @@ const CASES = {
       'Ideas began as low-fidelity layouts before high-fidelity design. Feedback shaped hierarchy, spacing, readability and consistency. Final widgets were split into pieces and prepared for Unreal Engine.'],
     results: ['Improved readability', 'More consistent widgets', 'Better information hierarchy', 'Easier gameplay interactions', 'Reusable components for developers', 'Better visual consistency'],
   },
-  nytwolf: {
-    title: 'Nytwolf Games', eyebrow: 'Company website · Responsive web', hero: 'assets/cs-nytwolf-logo.webp', logo: true,
-    meta: [['Type', 'Company website'], ['Role', 'UX/UI Designer'], ['Focus', 'Responsive web design']],
-    lead: 'A responsive website for an independent game studio: a digital space that introduces the studio and presents its work in a clear and engaging way.',
+  titanic: {
+    title: 'RMS Titanic', eyebrow: 'Interactive story · 3D website', hero: 'assets/cs-titanic-hero.webp',
+    meta: [['Type', 'Interactive website'], ['Focus', 'Scroll storytelling'], ['Built with', 'Three.js']],
+    lead: 'A cinematic 3D website about the maiden voyage of RMS Titanic. You scroll, and the camera follows the ship from the open sea to the wreck on the ocean floor.',
     sections: [
-      ['My contribution', [
-        'I designed the website’s UX/UI: page layouts, interface elements, and how the experience adapts across screen sizes.',
-        'I turned the studio’s bold gaming brand into a dark-mode-first look with custom game showcase cards, refined micro-interactions and high-contrast type.']],
+      ['About the project', [
+        'The story is told in twelve short chapters. Each one has its own camera view, a headline, a few lines of text and, where they help, the key numbers.',
+        'The text stays small and to one side so the ship is always the focus. A thin line at the bottom shows how far you are in the story, and you can enter with or without sound.']],
     ],
-    shots: [{ src: 'assets/work-nytwolf.webp', alt: 'Nytwolf Games website home page' }],
-    live: 'https://www.nytwolfgames.com/',
-    results: ['Clear studio introduction', 'Game showcase cards', 'Works on every screen size', 'Dark-mode-first brand look'],
+    live: 'https://titanic-alpha.vercel.app/',
+    gallery: [
+      { src: 'assets/cs-titanic-voyage.webp', tag: '03 — At sea', name: 'The maiden voyage', short: 'Voyage', text: 'The lit ship at night, with the number of people, classes and crew on board.' },
+      { src: 'assets/cs-titanic-iceberg.webp', tag: '07 — 14 April', name: '“Iceberg, right ahead!”', short: 'Iceberg', text: 'An empty, calm sea with only the iceberg in view.' },
+      { src: 'assets/cs-titanic-impact.webp', tag: '08 — 11:40 pm', name: 'Less than a minute', short: 'Impact', text: 'The ship passes the iceberg, with the flooded compartments shown as numbers.' },
+      { src: 'assets/cs-titanic-wreck.webp', tag: '11 — The wreck', name: 'Found', short: 'Wreck', text: 'The wreck on the ocean floor, as it was found in 1985.' },
+    ],
+    results: ['Twelve scroll chapters', 'Real-time 3D ship and sea', 'Enter with or without sound', 'Progress line for the story'],
   },
   cotons: {
     title: 'Cotons AI', eyebrow: 'B2B SaaS platform · Health tech', hero: 'assets/cs-cotons-logo.webp', logo: true,
@@ -2877,7 +2882,7 @@ const CASES = {
     results: ['Manage leads', 'Track progress', 'Close deals faster', 'Device support tickets'],
   },
 };
-const CASE_ORDER = ['severna', 'nytwolf', 'cotons'];
+const CASE_ORDER = ['severna', 'titanic', 'cotons'];
 const caseEl = $('case'), caseWin = $('caseWin'), caseBody = $('caseBody');
 let caseOpen = false, caseBack = null, caseKey = null;
 const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
